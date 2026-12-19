@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, GitBranch, BookOpen, Compass, ShieldCheck } from 'lucide-react';
+import { Search, GitBranch, BookOpen, Compass, ShieldCheck, Award } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { AncestralCommandBar } from '../components/AncestralCommandBar';
+import { CertificateModal } from '../components/CertificateModal';
 
 interface Person {
   id: number;
@@ -23,6 +25,7 @@ export function HomePage({ uiLang }: { uiLang: 'en' | 'ur' | 'hi' }) {
   const [totalCount, setTotalCount] = useState<number>(5266);
   const [chain, setChain] = useState<Person[]>([]);
   const [selectedName, setSelectedName] = useState('');
+  const [showCert, setShowCert] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -54,22 +57,17 @@ export function HomePage({ uiLang }: { uiLang: 'en' | 'ur' | 'hi' }) {
     setLoading(false);
   };
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    fetchPeople(query, region);
-  };
-
-  const traceLineage = async (person: Person) => {
+  const traceLineageById = async (id: number, name: string) => {
     setLoading(true);
-    setSelectedName(person.full_name);
-    const { data } = await supabase.rpc('get_ancestry_chain', { target_person_id: person.id });
+    setSelectedName(name);
+    const { data } = await supabase.rpc('get_ancestry_chain', { target_person_id: id });
     setChain((data as Person[]) || []);
     setLoading(false);
   };
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
-      <div className="rounded-3xl bg-gradient-to-br from-[#0B3B60] via-[#0F5C7E] to-[#0B3B60] text-white p-6 sm:p-10 border-2 border-[#C89B3C] shadow-xl mb-8">
+      <div className="rounded-3xl bg-gradient-to-br from-[#0B3B60] via-[#0F5C7E] to-[#0B3B60] text-white p-6 sm:p-10 border-2 border-[#C89B3C] shadow-xl mb-6">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-[#C89B3C]/20 text-[#F7E39C] border border-[#C89B3C]/50 px-3 py-1 rounded-full">
             <ShieldCheck className="w-3.5 h-3.5" /> {totalCount.toLocaleString()}+ Verified Canonical Records
@@ -79,20 +77,15 @@ export function HomePage({ uiLang }: { uiLang: 'en' | 'ur' | 'hi' }) {
 
         <h1 className="text-2xl sm:text-4xl font-bold tracking-tight mb-3">
           {uiLang === 'ur' ? (
-            <span className="font-urdu block text-right">سادات لینیج — عالمی شجرہ نسب و شیعہ پورٹل</span>
+            <span className="font-urdu block text-right">سادات لینیج — ۲۰۵۰ عالمی شجرہ نسب و شیعہ پورٹل</span>
           ) : uiLang === 'hi' ? (
-            <span className="font-hindi">सादात लीनेज — 70+ पीढ़ियों का प्रामाणिक शजरा और इबादत पोर्टल</span>
+            <span className="font-hindi">सादात लीनेज — 70+ पीढ़ियों का AI शजरा और इबादत पोर्टल</span>
           ) : (
-            'Global Canonical Sadat Shajra & Shia Heritage Archive'
+            'Sadat Lineage 2050 — Canonical Shajra & AI Heritage Portal'
           )}
         </h1>
-        <p className="text-sm sm:text-base text-slate-200 max-w-2xl mb-6">
-          {uiLang === 'hi'
-            ? 'भारत और पाकिस्तान के सादात खानदानों की 70+ पीढ़ियों की वंशावली, साझा पूर्वज खोजक, और मुसहफ़ शैली में क़ुरआन व ज़ियारात।'
-            : 'Trace 70+ generations of authentic Sadat genealogy across India & Pakistan, connect shared ancestors, and read Quran, Duas & Ziyarat in Royal Mushaf view.'}
-        </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
           <Link to="/kinship" className="flex items-center gap-3 bg-white/10 hover:bg-white/20 border border-[#C89B3C]/40 rounded-2xl p-4 transition">
             <GitBranch className="w-6 h-6 text-[#F7E39C] shrink-0" />
             <div>
@@ -116,6 +109,8 @@ export function HomePage({ uiLang }: { uiLang: 'en' | 'ur' | 'hi' }) {
           </Link>
         </div>
       </div>
+
+      <AncestralCommandBar uiLang={uiLang} onSelectPerson={traceLineageById} />
 
       <div className="bg-white rounded-2xl border border-[#C89B3C]/40 shadow-sm p-5 sm:p-6">
         <h2 className="text-lg font-bold text-[#0B3B60] mb-3">
@@ -142,7 +137,13 @@ export function HomePage({ uiLang }: { uiLang: 'en' | 'ur' | 'hi' }) {
           ))}
         </div>
 
-        <form onSubmit={handleSearch} className="flex gap-2 mb-6">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            fetchPeople(query, region);
+          }}
+          className="flex gap-2 mb-6"
+        >
           <input
             type="text"
             value={query}
@@ -160,17 +161,26 @@ export function HomePage({ uiLang }: { uiLang: 'en' | 'ur' | 'hi' }) {
 
         {chain.length > 0 && (
           <div className="mb-6 rounded-2xl bg-[#FFFDF7] border-2 border-[#C89B3C] p-4 sm:p-5">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <h3 className="font-bold text-sm sm:text-base text-[#0B3B60]">
                 70-Generation Paternal Lineage: {selectedName} ({chain.length} Steps)
               </h3>
-              <button
-                type="button"
-                onClick={() => setChain([])}
-                className="text-xs text-red-600 hover:underline"
-              >
-                Close
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowCert(true)}
+                  className="inline-flex items-center gap-1.5 bg-[#C89B3C] text-[#0B3B60] px-3 py-1.5 rounded-lg text-xs font-bold"
+                >
+                  <Award className="w-3.5 h-3.5" /> Official QR Certificate
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setChain([])}
+                  className="text-xs text-red-600 hover:underline px-2"
+                >
+                  Close
+                </button>
+              </div>
             </div>
             <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
               {chain.map((node, i) => (
@@ -210,7 +220,7 @@ export function HomePage({ uiLang }: { uiLang: 'en' | 'ur' | 'hi' }) {
                 </div>
                 <button
                   type="button"
-                  onClick={() => traceLineage(p)}
+                  onClick={() => traceLineageById(p.id, p.full_name)}
                   className="mt-3 w-full rounded-lg bg-[#0F5C7E] hover:bg-[#0B3B60] text-white py-1.5 text-xs font-medium"
                 >
                   Trace 70+ Generations
@@ -220,6 +230,10 @@ export function HomePage({ uiLang }: { uiLang: 'en' | 'ur' | 'hi' }) {
           </div>
         )}
       </div>
+
+      {showCert && chain.length > 0 && (
+        <CertificateModal personName={selectedName} chain={chain} onClose={() => setShowCert(false)} />
+      )}
     </div>
   );
 }
