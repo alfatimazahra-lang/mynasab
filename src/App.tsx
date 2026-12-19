@@ -4,6 +4,7 @@ import { HomePage } from './pages/HomePage';
 import { KinshipPage } from './pages/KinshipPage';
 import { QuranPage } from './pages/QuranPage';
 import { ToolkitPage } from './pages/ToolkitPage';
+import { MatrimonyPage } from './pages/MatrimonyPage';
 
 export function App() {
   const [uiLang, setUiLang] = useState<'en' | 'ur' | 'hi'>('ur');
@@ -23,6 +24,7 @@ export function App() {
               <Link to="/kinship" className="hover:text-[#F7E39C]">Rishta Khojak</Link>
               <Link to="/quran" className="hover:text-[#F7E39C]">Al-Quran</Link>
               <Link to="/toolkit" className="hover:text-[#F7E39C]">Duas & Ziyarat</Link>
+              <Link to="/matrimony" className="hover:text-[#F7E39C]">Matrimony</Link>
             </nav>
 
             <div className="flex items-center gap-1 bg-white/10 rounded-lg p-1">
@@ -48,6 +50,7 @@ export function App() {
             <Route path="/kinship" element={<KinshipPage />} />
             <Route path="/quran" element={<QuranPage />} />
             <Route path="/toolkit" element={<ToolkitPage />} />
+            <Route path="/matrimony" element={<MatrimonyPage uiLang={uiLang} />} />
           </Routes>
         </main>
 
