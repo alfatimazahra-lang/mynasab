@@ -6,63 +6,105 @@ import { QuranPage } from './pages/QuranPage';
 import { ToolkitPage } from './pages/ToolkitPage';
 import { MatrimonyPage } from './pages/MatrimonyPage';
 import { KhumsPage } from './pages/KhumsPage';
+import { SubmitShajraPage } from './pages/SubmitShajraPage';
+import { MatrimonyPage } from './pages/MatrimonyPage';
+import { KhumsPage } from './pages/KhumsPage';
+import { ShiaHubPage } from './pages/ShiaHubPage';
+import { SubmitShajraPage } from './pages/SubmitShajraPage';
+import { QuranPage } from './pages/QuranPage';
+import { ToolkitPage } from './pages/ToolkitPage';
+import { ShiaHubPage } from './pages/ShiaHubPage';
+import { KinshipPage } from './pages/KinshipPage';
+import { MushafFrame } from './components/MushafFrame';
+import { FloatingGlassDock } from './components/FloatingGlassDock';
+import { useAuth } from './lib/auth';
+import { MainLayout } from './components/Layout';
+import { PWAUpdateToast } from './components/PWAUpdateToast';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
-export function App() {
-  const [uiLang, setUiLang] = useState<'en' | 'ur' | 'hi'>('ur');
+function PrivateRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth()
 
-  return (
-    <HashRouter>
-      <div className="min-h-screen flex flex-col">
-        <header className="sticky top-0 z-30 bg-[#0B3B60] text-white border-b-2 border-[#C89B3C] shadow">
-          <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <Link to="/" className="flex items-center gap-2">
-              <span className="font-arabic text-xl text-[#F7E39C]">سادات</span>
-              <span className="font-bold tracking-wide text-sm sm:text-base">SADAT LINEAGE</span>
-            </Link>
-
-            <nav className="flex flex-wrap items-center gap-3 text-xs sm:text-sm font-medium">
-              <Link to="/" className="hover:text-[#F7E39C]">Shajra</Link>
-              <Link to="/kinship" className="hover:text-[#F7E39C]">Rishta Khojak</Link>
-              <Link to="/quran" className="hover:text-[#F7E39C]">Al-Quran</Link>
-              <Link to="/toolkit" className="hover:text-[#F7E39C]">Duas & Ziyarat</Link>
-              <Link to="/matrimony" className="hover:text-[#F7E39C]">Matrimony</Link>
-              <Link to="/khums" className="hover:text-[#F7E39C]">Khums</Link>
-            </nav>
-
-            <div className="flex items-center gap-1 bg-white/10 rounded-lg p-1">
-              {(['ur', 'hi', 'en'] as const).map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  onClick={() => setUiLang(l)}
-                  className={`px-2.5 py-1 rounded text-xs font-semibold ${
-                    uiLang === l ? 'bg-[#C89B3C] text-[#0B3B60]' : 'text-white'
-                  }`}
-                >
-                  {l === 'ur' ? 'اردو' : l === 'hi' ? 'हिन्दी' : 'EN'}
-                </button>
-              ))}
-            </div>
-          </div>
-        </header>
-
-        <main className="flex-1">
-          <Routes>
-            <Route path="/" element={<HomePage uiLang={uiLang} />} />
-            <Route path="/kinship" element={<KinshipPage />} />
-            <Route path="/quran" element={<QuranPage />} />
-            <Route path="/toolkit" element={<ToolkitPage />} />
-            <Route path="/matrimony" element={<MatrimonyPage uiLang={uiLang} />} />
-            <Route path="/khums" element={<KhumsPage uiLang={uiLang} />} />
-          </Routes>
-        </main>
-
-        <footer className="bg-[#0B3B60] text-slate-300 text-xs py-6 px-4 border-t border-[#C89B3C]/50 text-center">
-          Sadat Lineage Archive • Canonical Public-Domain Genealogy & Shia Toolkit (India & Pakistan)
-        </footer>
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-4 border-green-600 border-t-transparent" />
       </div>
-    </HashRouter>
-  );
+    )
+  }
+
+  return user ? <>{children}</> : <Navigate to="/login" replace />
 }
 
-export default App;
+function PublicRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth()
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-4 border-green-600 border-t-transparent" />
+      </div>
+    )
+  }
+
+  return user ? <Navigate to="/" replace /> : <>{children}</>
+}
+
+function AppRoutes() {
+  return (
+    <Routes>
+      {/* Public routes */}
+      <Route path="/login" element={
+        <PublicRoute><Login /></PublicRoute>
+      } />
+      <Route path="/signup" element={
+        <PublicRoute><Signup /></PublicRoute>
+      } />
+
+      {/* Protected routes */}
+      <Route element={
+        <PrivateRoute>
+          <MainLayout>
+            <Routes>
+              {/* Main App */}
+              <Route path="/" element={<Home />} />
+              <Route path="/tree" element={<Tree />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/edit/:id" element={<Register />} />
+              <Route path="/search" element={<Search />} />
+              <Route path="/person/:id" element={<PersonDetail />} />
+              <Route path="/verify/:certCode" element={<CertificateModalWrapper />} />
+              
+              {/* Shia Toolkit */}
+              <Route path="/toolkit" element={<Toolkit />} />
+              <Route path="/quran" element={<QuranReader />} />
+              <Route path="/quran/:surah" element={<QuranReader />} />
+              <Route path="/quran/:surah/:ayah" element={<QuranReader />} />
+              <Route path="/duas" element={<DuaReader />} />
+              <Route path="/duas/:slug" element={<DuaReader />} />
+              <Route path="/ziyarats" element={<ZiyaratReader />} />
+              <Route path="/ziyarats/:id" element={<ZiyaratReader />} />
+              <Route path="/shajra" element={<ShajraBrowser />} />
+              <Route path="/shajra/:personCode" element={<ShajraBrowser />} />
+            </Routes>
+          </MainLayout>
+        </PrivateRoute>
+      } />
+
+      {/* Redirect root to home or login */}
+      <Route path="/" element={<Navigate to="/toolkit" replace />} />
+      <Route path="*" element={<Navigate to="/toolkit" replace />} />
+    </Routes>
+  )
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AppRoutes />
+      <PWAUpdateToast />
+    </BrowserRouter>
+  )
+}
+
+export default App
