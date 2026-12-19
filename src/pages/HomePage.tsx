@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Search, GitBranch, BookOpen, Compass, ShieldCheck, Award } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { AncestralCommandBar } from '../components/AncestralCommandBar';
+import { ShiaPrayerBar } from '../components/ShiaPrayerBar';
 import { CertificateModal } from '../components/CertificateModal';
 
 interface Person {
@@ -109,6 +110,8 @@ export function HomePage({ uiLang }: { uiLang: 'en' | 'ur' | 'hi' }) {
           </Link>
         </div>
       </div>
+
+      <ShiaPrayerBar uiLang={uiLang} />
 
       <AncestralCommandBar uiLang={uiLang} onSelectPerson={traceLineageById} />
 
